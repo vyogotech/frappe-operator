@@ -73,7 +73,7 @@ func TestSiteUserPermissionReconciler_Reconcile(t *testing.T) {
 			SiteRef: &vyogotechv1.NamespacedName{
 				Name: "test-site",
 			},
-			User:               "john.doe@example.com",
+			User:               "alex.rivera@example.com",
 			Allow:              "Company",
 			ForValue:           "Acme Corp",
 			ApplyToAllDocTypes: true,

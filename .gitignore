@@ -89,6 +89,9 @@ kind-config.yaml.backup
 *.key
 *.crt
 *.csr
+certs/*.key
+certs/*.pem
+certs/*.crt
 !config/samples/*secret*.yaml
 secrets/
 

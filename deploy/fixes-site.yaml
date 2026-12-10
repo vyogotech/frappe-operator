@@ -4,7 +4,7 @@ metadata:
   name: central-site
   namespace: frappe
 spec:
-  siteName: central-site.atxinvox.com.au
+  siteName: central-site.example.com
   adminPasswordSecretRef:
     name: central-site-admin-password
   benchRef:

@@ -10103,7 +10103,7 @@ spec:
                 - name
                 type: object
               user:
-                description: User specifies the target Frappe user email (e.g. "john.doe@example.com").
+                description: User specifies the target Frappe user email (e.g. "alex.rivera@example.com").
                 minLength: 1
                 type: string
             required:

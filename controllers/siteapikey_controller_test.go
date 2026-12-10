@@ -52,7 +52,7 @@ func TestSiteAPIKeyReconciler_Reconcile_Success(t *testing.T) {
 		ObjectMeta: metav1.ObjectMeta{Name: "site1", Namespace: "default"},
 		Status: vyogotechv1.FrappeSiteStatus{
 			Phase:   vyogotechv1.FrappeSitePhaseReady,
-			SiteURL: "http://central.atxinvox.com.au",
+			SiteURL: "http://central.example.com",
 		},
 	}
 

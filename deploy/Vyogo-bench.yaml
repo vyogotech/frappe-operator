@@ -14,7 +14,7 @@ spec:
   redisConfig:
     type: redis
     external: true
-    host: 64.227.178.150
+    host: db.example.com
     port: 6379
     connectionSecretRef:
       name: external-redis-creds

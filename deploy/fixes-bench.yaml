@@ -6,7 +6,7 @@ metadata:
 spec:
   frappeVersion: "15.0.0"
   imageConfig:
-    repository: ghcr.io/atxinvox/central-site
+    repository: ghcr.io/example/central-site
     tag: v3.1.0
     pullPolicy: Always
     pullSecrets:

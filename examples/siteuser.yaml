@@ -6,7 +6,7 @@ metadata:
 spec:
   siteRef:
     name: central-site-25mar2026
-  email: "reporting-bot@atxinvox.com.au"
+  email: "reporting-bot@example.com"
   firstName: "Reporting"
   lastName: "Service Account"
   userType: "System User"

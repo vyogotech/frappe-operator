@@ -37,13 +37,12 @@ on:
       admin_password:
         description: 'Admin password for the new site'
         required: true
-        default: 'admin123'
 
 jobs:
   deploy:
     name: Deploy to OpenShift
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -55,17 +54,24 @@ jobs:
           kubeconfig: ${{ secrets.KUBE_CONFIG }}
 
       - name: Create Namespace
+        env:
+          NAMESPACE: ${{ github.event.inputs.namespace }}
         run: |
-          kubectl create namespace ${{ github.event.inputs.namespace }} --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Create Admin Password Secret
+        env:
+          SITE_NAME: ${{ github.event.inputs.site_name }}
+          ADMIN_PASSWORD: ${{ github.event.inputs.admin_password }}
+          NAMESPACE: ${{ github.event.inputs.namespace }}
         run: |
-          kubectl create secret generic ${{ github.event.inputs.site_name }}-admin-password \
-            --from-literal=password=${{ github.event.inputs.admin_password }} \
-            --namespace ${{ github.event.inputs.namespace }} \
+          kubectl create secret generic "${SITE_NAME}-admin-password" \
+            --from-literal="password=${ADMIN_PASSWORD}" \
+            --namespace "$NAMESPACE" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Generate Manifests
+        id: manifest_gen
         shell: bash
         env:
           SITE_NAME: ${{ github.event.inputs.site_name }}
@@ -80,28 +86,34 @@ jobs:
           # Calculate DOMAIN if not provided
           if [ -z "$INPUT_DOMAIN" ]; then
             export DOMAIN="${SITE_NAME}${DOMAIN_SUFFIX}"
-            echo "ℹ️ Domain not provided, calculated: $DOMAIN"
+            echo "Domain not provided, calculated: $DOMAIN"
           else
             export DOMAIN="$INPUT_DOMAIN"
           fi
-          
-          # Pass calculated domain to other steps
-          echo "DOMAIN=$DOMAIN" >> $GITHUB_OUTPUT
-          
+
+          # Pass calculated domain to other steps safely
+          {
+            echo "DOMAIN<<EOF"
+            echo "$DOMAIN"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
           envsubst < examples/openshift-deploy-template.yaml > deploy-manifest.yaml
           echo "--- Generated Manifest ---"
           cat deploy-manifest.yaml
-        id: manifest_gen
 
       - name: Apply Manifests
         run: |
           kubectl apply -f deploy-manifest.yaml
 
       - name: Wait for FrappeBench to be Ready
+        env:
+          BENCH_NAME: ${{ github.event.inputs.bench_name }}
+          NAMESPACE: ${{ github.event.inputs.namespace }}
         run: |
-          echo "Waiting for FrappeBench ${{ github.event.inputs.bench_name }} to reach Ready phase..."
+          echo "Waiting for FrappeBench $BENCH_NAME to reach Ready phase..."
           for i in {1..120}; do
-            PHASE=$(kubectl get frappebench ${{ github.event.inputs.bench_name }} -n ${{ github.event.inputs.namespace }} -o jsonpath='{.status.phase}' 2>/dev/null || echo "Unknown")
+            PHASE=$(kubectl get frappebench "$BENCH_NAME" -n "$NAMESPACE" -o jsonpath='{.status.phase}' 2>/dev/null || echo "Unknown")
             echo "Current Phase: $PHASE"
             if [ "$PHASE" == "Ready" ]; then
               echo "FrappeBench is Ready!"
@@ -110,14 +122,17 @@ jobs:
             sleep 15
           done
           echo "ERROR: FrappeBench did not reach Ready phase within timeout"
-          kubectl describe frappebench ${{ github.event.inputs.bench_name }} -n ${{ github.event.inputs.namespace }}
+          kubectl describe frappebench "$BENCH_NAME" -n "$NAMESPACE"
           exit 1
 
       - name: Wait for FrappeSite to be Ready
+        env:
+          SITE_NAME: ${{ github.event.inputs.site_name }}
+          NAMESPACE: ${{ github.event.inputs.namespace }}
         run: |
-          echo "Waiting for FrappeSite ${{ github.event.inputs.site_name }} to reach Ready phase..."
+          echo "Waiting for FrappeSite $SITE_NAME to reach Ready phase..."
           for i in {1..60}; do
-            PHASE=$(kubectl get frappesite ${{ github.event.inputs.site_name }} -n ${{ github.event.inputs.namespace }} -o jsonpath='{.status.phase}' 2>/dev/null || echo "Unknown")
+            PHASE=$(kubectl get frappesite "$SITE_NAME" -n "$NAMESPACE" -o jsonpath='{.status.phase}' 2>/dev/null || echo "Unknown")
             echo "Current Phase: $PHASE"
             if [ "$PHASE" == "Ready" ]; then
               echo "FrappeSite is Ready!"
@@ -126,23 +141,26 @@ jobs:
             sleep 15
           done
           echo "ERROR: FrappeSite did not reach Ready phase within timeout"
-          kubectl describe frappesite ${{ github.event.inputs.site_name }} -n ${{ github.event.inputs.namespace }}
+          kubectl describe frappesite "$SITE_NAME" -n "$NAMESPACE"
           exit 1
 
       - name: Verify OpenShift Route
+        env:
+          CALCULATED_DOMAIN: ${{ steps.manifest_gen.outputs.DOMAIN }}
+          NAMESPACE: ${{ github.event.inputs.namespace }}
         run: |
-          CalculatedDomain="${{ steps.manifest_gen.outputs.DOMAIN }}"
-          echo "Verifying OpenShift Route for $CalculatedDomain..."
-          # Since it's OpenShift, we check for the route
-          if kubectl get route -n ${{ github.event.inputs.namespace }} | grep -q "$CalculatedDomain"; then
-            echo "✅ OpenShift Route found!"
-            kubectl get route -n ${{ github.event.inputs.namespace }}
+          echo "Verifying OpenShift Route for $CALCULATED_DOMAIN..."
+          if kubectl get route -n "$NAMESPACE" | grep -Fq "$CALCULATED_DOMAIN"; then
+            echo "OpenShift Route found!"
+            kubectl get route -n "$NAMESPACE"
           else
-            echo "⚠️  OpenShift Route not found or not created yet."
+            echo "OpenShift Route not found or not created yet."
           fi
 
       - name: Summary
         if: always()
+        env:
+          NAMESPACE: ${{ github.event.inputs.namespace }}
         run: |
           echo "Deployment process finished."
-          kubectl get frappebench,frappesite -n ${{ github.event.inputs.namespace }}
+          kubectl get frappebench,frappesite -n "$NAMESPACE"

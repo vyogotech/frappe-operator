@@ -26,7 +26,7 @@ type SiteUserPermissionSpec struct {
 	// +kubebuilder:validation:Required
 	SiteRef *NamespacedName `json:"siteRef"`
 
-	// User specifies the target Frappe user email (e.g. "john.doe@example.com").
+	// User specifies the target Frappe user email (e.g. "alex.rivera@example.com").
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1
 	User string `json:"user"`

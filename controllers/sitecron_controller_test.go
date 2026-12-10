@@ -54,7 +54,7 @@ func TestSiteCronReconciler_Reconcile_Success(t *testing.T) {
 		},
 		Status: vyogotechv1.FrappeSiteStatus{
 			Phase:          vyogotechv1.FrappeSitePhaseReady,
-			ResolvedDomain: "central.atxinvox.com.au",
+			ResolvedDomain: "central.example.com",
 		},
 	}
 	bench := &vyogotechv1.FrappeBench{
