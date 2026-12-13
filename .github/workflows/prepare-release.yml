@@ -30,10 +30,16 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Run Version Bump
+      - name: Validate and Run Version Bump
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
+            echo "::error::Invalid semantic version format: $VERSION"
+            exit 1
+          fi
           chmod +x ./scripts/bump-version.sh
-          ./scripts/bump-version.sh ${{ inputs.version }}
+          ./scripts/bump-version.sh "$VERSION"
 
       - name: Install Operator SDK
         run: |
@@ -49,12 +55,13 @@ jobs:
       - name: Regenerate OLM Bundle and Manifests
         env:
           VERSION: ${{ inputs.version }}
+          REPO: ${{ github.repository }}
         run: |
-          PREVIOUS_VERSION=$(git tag -l "v*" --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v "^v${{ inputs.version }}$" | head -n 1 | sed 's/^v//')
+          PREVIOUS_VERSION=$(git tag -l "v*" --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v "^v${VERSION}$" | head -n 1 | sed 's/^v//')
           export PREVIOUS_VERSION
           
           make manifests
-          make bundle VERSION=${{ inputs.version }} IMG=ghcr.io/${{ github.repository }}:v${{ inputs.version }}
+          make bundle VERSION="$VERSION" IMG="ghcr.io/${REPO}:v${VERSION}"
           
           # Inject containerImage annotation and replaces upgrade path required by OperatorHub
           python3 -c "
@@ -80,18 +87,26 @@ jobs:
           "
 
       - name: Commit and Push Changes to Branch
+        env:
+          VERSION: ${{ inputs.version }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.COMMUNITY_OP_PAT }}
         run: |
-          git checkout -b release-bump-v${{ inputs.version }}
+          BRANCH_NAME="release-bump-v${VERSION}"
+          git checkout -b "$BRANCH_NAME"
           git add -A
-          git commit -m "chore: bump version to v${{ inputs.version }}" || exit 0
-          git push https://x-access-token:${{ secrets.COMMUNITY_OP_PAT }}@github.com/${{ github.repository }}.git release-bump-v${{ inputs.version }} --force
+          git commit -m "chore: bump version to v${VERSION}" || exit 0
+          AUTH_HEADER=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_HEADER}" \
+            push "https://github.com/${REPO}.git" "$BRANCH_NAME" --force
 
       - name: Create Pull Request
         env:
           GH_TOKEN: ${{ secrets.COMMUNITY_OP_PAT }}
+          VERSION: ${{ inputs.version }}
         run: |
           gh pr create \
-            --title "chore: bump version to v${{ inputs.version }}" \
-            --body "Automated version bump and manifest regeneration for v${{ inputs.version }}." \
-            --head "release-bump-v${{ inputs.version }}" \
+            --title "chore: bump version to v${VERSION}" \
+            --body "Automated version bump and manifest regeneration for v${VERSION}." \
+            --head "release-bump-v${VERSION}" \
             --base release

@@ -20,7 +20,8 @@ spec:
       scheme: https
       bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
       tlsConfig:
-        insecureSkipVerify: true
+        serverName: controller-manager-metrics-service.frappe-operator-system.svc
+        insecureSkipVerify: false
   selector:
     matchLabels:
       control-plane: controller-manager

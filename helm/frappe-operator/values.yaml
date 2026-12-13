@@ -83,6 +83,9 @@ webhook:
 # RBAC configuration
 rbac:
   create: true
+  # Set namespaced: true for single-namespace tenant deployments so Secrets/Pods
+  # access is scoped via a Role/RoleBinding instead of a cluster-wide ClusterRole.
+  namespaced: false
 
 # MariaDB Operator dependency
 mariadb-operator:

@@ -47,10 +47,15 @@ jobs:
         run: kind load docker-image ghcr.io/vyogotech/frappe-operator:local-e2e --name e2e-postgres
 
       - name: Install Percona PostgreSQL Operator
+        env:
+          PERCONA_VERSION: ${{ github.event.inputs.perconaVersion }}
         run: |
-          V='${{ github.event.inputs.perconaVersion }}'
+          if [[ ! "$PERCONA_VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
+            echo "::error::Invalid Percona version: $PERCONA_VERSION"
+            exit 1
+          fi
           kubectl apply --server-side \
-            -f "https://raw.githubusercontent.com/percona/percona-postgresql-operator/${V}/deploy/bundle.yaml"
+            -f "https://raw.githubusercontent.com/percona/percona-postgresql-operator/${PERCONA_VERSION}/deploy/bundle.yaml"
           kubectl -n default rollout status deploy/percona-postgresql-operator --timeout=180s || \
             kubectl rollout status deploy/percona-postgresql-operator --timeout=180s -A || true
 
@@ -62,17 +67,24 @@ jobs:
           kubectl -n frappe-operator-system rollout status deploy/frappe-operator-controller-manager --timeout=180s
 
       - name: Prepare namespace + bench image
+        env:
+          BENCH_IMAGE: ${{ github.event.inputs.benchImage }}
         run: |
+          if [[ ! "$BENCH_IMAGE" =~ ^[a-zA-Z0-9._/-]+:[a-zA-Z0-9._-]+$ ]]; then
+            echo "::error::Invalid benchImage format: $BENCH_IMAGE"
+            exit 1
+          fi
           kubectl create namespace frappe-pg --dry-run=client -o yaml | kubectl apply -f -
           # Pull + side-load the Postgres bench image so site pods start without a registry pull.
-          docker pull '${{ github.event.inputs.benchImage }}'
-          kind load docker-image '${{ github.event.inputs.benchImage }}' --name e2e-postgres
+          docker pull "$BENCH_IMAGE"
+          kind load docker-image "$BENCH_IMAGE" --name e2e-postgres
 
       - name: Apply PostgreSQL manifests
+        env:
+          BENCH_IMAGE: ${{ github.event.inputs.benchImage }}
         run: |
           # Point the example bench at the provided image.
-          IMG='${{ github.event.inputs.benchImage }}'
-          REPO="${IMG%:*}"; TAG="${IMG##*:}"
+          REPO="${BENCH_IMAGE%:*}"; TAG="${BENCH_IMAGE##*:}"
           sed -e "s#repository: ghcr.io/vyogotech/erpnext-for-operator#repository: ${REPO}#" \
               -e "s#tag: v17#tag: ${TAG}#" \
               examples/kind-e2e-postgres-manifests.yaml > /tmp/pg-manifests.yaml

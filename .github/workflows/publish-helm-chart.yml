@@ -43,13 +43,17 @@ jobs:
 
       - name: Determine chart version
         id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
-          if [ "${{ github.event_name }}" == "release" ]; then
-            VERSION="${{ github.event.release.tag_name }}"
+          if [ "$EVENT_NAME" == "release" ]; then
+            VERSION="$RELEASE_TAG"
             # Remove 'v' prefix if present
             VERSION=${VERSION#v}
-          elif [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            VERSION="${{ github.event.inputs.version }}"
+          elif [ "$EVENT_NAME" == "workflow_dispatch" ]; then
+            VERSION="$INPUT_VERSION"
           else
             # Extract version from Chart.yaml or use git tag
             VERSION=$(grep '^version:' helm/frappe-operator/Chart.yaml | awk '{print $2}' | tr -d '"')
@@ -57,7 +61,11 @@ jobs:
               VERSION=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || echo "1.0.0")
             fi
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
+            echo "::error::Invalid Helm chart version format: $VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "📦 Chart version: $VERSION"
 
       - name: Update Helm dependencies
@@ -75,13 +83,15 @@ jobs:
           cd ../..
 
       - name: Package Helm chart
+        env:
+          CHART_VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p docs/helm-repo
-          echo "📦 Packaging Helm chart version ${{ steps.version.outputs.version }}..."
+          echo "📦 Packaging Helm chart version ${CHART_VERSION}..."
           helm package helm/frappe-operator \
             --destination docs/helm-repo \
-            --version "${{ steps.version.outputs.version }}" \
-            --app-version "v${{ steps.version.outputs.version }}"
+            --version "$CHART_VERSION" \
+            --app-version "v${CHART_VERSION}"
           echo "✅ Chart packaged successfully"
           ls -la docs/helm-repo/*.tgz
 

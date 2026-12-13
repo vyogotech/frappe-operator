@@ -1,13 +1,16 @@
 {{- if .Values.rbac.create -}}
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: {{ if .Values.rbac.namespaced }}RoleBinding{{ else }}ClusterRoleBinding{{ end }}
 metadata:
   name: {{ include "frappe-operator.fullname" . }}-manager-rolebinding
+  {{- if .Values.rbac.namespaced }}
+  namespace: {{ include "frappe-operator.namespace" . }}
+  {{- end }}
   labels:
     {{- include "frappe-operator.labels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
+  kind: {{ if .Values.rbac.namespaced }}Role{{ else }}ClusterRole{{ end }}
   name: {{ include "frappe-operator.fullname" . }}-manager-role
 subjects:
 - kind: ServiceAccount
