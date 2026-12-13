@@ -25,7 +25,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: v5.5.2
-    created: "2026-11-17T20:18:54.653900253Z"
+    created: "2026-12-13T04:07:08.579597972Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -59,7 +59,7 @@ entries:
       - storage
       version: 0.11.0
     description: A Kubernetes operator for managing Frappe Framework and ERPNext deployments
-    digest: f0ab3fb38de65c2e495f10de74eea48b2553ce3018157498d408b3201a1a203c
+    digest: 10f3fc85b76c7ebe518174f22ec05b06033a14c57b79b0441d9ae89ba0673eaf
     home: https://github.com/vyogotech/frappe-operator
     icon: https://raw.githubusercontent.com/vyogotech/frappe-operator/release/docs/assets/icon.png
     keywords:
@@ -103,7 +103,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 5.5.1
-    created: "2026-11-17T20:18:54.635069508Z"
+    created: "2026-12-13T04:07:08.564822682Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -162,7 +162,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 5.5.0
-    created: "2026-11-17T20:18:54.625308219Z"
+    created: "2026-12-13T04:07:08.556430772Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -221,7 +221,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 5.4.0
-    created: "2026-11-17T20:18:54.615103013Z"
+    created: "2026-12-13T04:07:08.548339595Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -280,7 +280,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 5.3.0
-    created: "2026-11-17T20:18:54.605549873Z"
+    created: "2026-12-13T04:07:08.539916674Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -339,7 +339,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 5.2.6
-    created: "2026-11-17T20:18:54.595948637Z"
+    created: "2026-12-13T04:07:08.531973165Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -398,7 +398,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 3.2.1
-    created: "2026-11-17T20:18:54.586318593Z"
+    created: "2026-12-13T04:07:08.523706349Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -457,7 +457,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 3.2.0
-    created: "2026-11-17T20:18:54.577130464Z"
+    created: "2026-12-13T04:07:08.515800578Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -516,7 +516,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 3.1.0
-    created: "2026-11-17T20:18:54.56794451Z"
+    created: "2026-12-13T04:07:08.507990425Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -575,7 +575,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 3.0.0
-    created: "2026-11-17T20:18:54.558487395Z"
+    created: "2026-12-13T04:07:08.499804722Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -634,7 +634,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 2.6.4
-    created: "2026-11-17T20:18:54.54843333Z"
+    created: "2026-12-13T04:07:08.491184567Z"
     description: A Kubernetes operator for managing Frappe Framework and ERPNext deployments
     digest: b0eabdaf2aaeecc65d06231654e00c46070125b4bbbd6074b272dffb5a429124
     home: https://github.com/vyogotech/frappe-operator
@@ -680,7 +680,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: 2.6.3
-    created: "2026-11-17T20:18:54.545122898Z"
+    created: "2026-12-13T04:07:08.488270373Z"
     description: A Kubernetes operator for managing Frappe Framework and ERPNext deployments
     digest: 058919e87ac557e204e343c78f5f62f21d9a5d90dce75849ff6e87c8403bc3be
     home: https://github.com/vyogotech/frappe-operator
@@ -726,7 +726,7 @@ entries:
         - url: https://artifacthub.io/packages/helm/ingress-nginx/ingress-nginx
     apiVersion: v2
     appVersion: v2.5.0
-    created: "2026-11-17T20:18:54.66216217Z"
+    created: "2026-12-13T04:07:08.587615272Z"
     dependencies:
     - condition: mariadb-operator.enabled
       name: mariadb-operator
@@ -761,4 +761,4 @@ entries:
     urls:
     - https://vyogotech.github.io/frappe-operator/helm-repo/frappe-operator-v2.5.0.tgz
     version: v2.5.0
-generated: "2026-11-17T20:18:54.541083877Z"
+generated: "2026-12-13T04:07:08.484793896Z"
